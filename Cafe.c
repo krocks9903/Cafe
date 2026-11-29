@@ -10,6 +10,7 @@ float orderMenu(MenuItem menu[], int numItems);
 void displayMenu(MenuItem menu[], int numItems);
 int getChoice(int max);
 void clearBuffer();
+void inputEnded(void);
 
 float EndReceiptBill(void);
 
@@ -38,7 +39,7 @@ float EndReceiptBill() {
         if(c == 'k' || c == 'K') {
             while(1) {
                 printf("\nPress C for Coffee, T for Tea, D for Donuts\n");
-                scanf(" %c", &item); // Space before %c to consume previous newline
+                if(scanf(" %c", &item) == EOF) inputEnded(); // Space before %c to consume previous newline
 
                 if(item == 'c' || item == 'C') {
                     Payment += orderMenu(coffeeMenu, 5);
@@ -75,7 +76,9 @@ int getChoice(int max) {
     int choice;
     while(1) {
         printf("Select an item (1-%d): ", max);
-        if(scanf("%d", &choice) == 1 && choice >= 1 && choice <= max) {
+        int result = scanf("%d", &choice);
+        if(result == EOF) inputEnded();
+        if(result == 1 && choice >= 1 && choice <= max) {
             return choice;
         } else {
             printf("Invalid input, try again!\n");
@@ -92,5 +95,14 @@ float orderMenu(MenuItem menu[], int numItems) {
 }
 
 void clearBuffer() {
-    while(getchar() != '\n');
+    int ch;
+    while((ch = getchar()) != '\n') {
+        if(ch == EOF) inputEnded(); // Without this check the loop never ends once input runs out
+    }
+}
+
+// Called when stdin is closed (Ctrl-D or piped input ran out) so the program stops instead of looping forever
+void inputEnded(void) {
+    printf("\nInput ended before the order was finished.\n");
+    exit(EXIT_FAILURE);
 }
